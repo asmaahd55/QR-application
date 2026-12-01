@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'dart:math' as math;
 import 'dart:async';
 
 void main() {
@@ -182,7 +183,7 @@ class _WelcomeNameScreenState extends State<WelcomeNameScreen> {
 }
 
 // =============================================================================
-// 🧭 حاوية التنقل الرئيسية (أزرار السفلي المعدلة خصيصاً لتجربة QR سريعة ومفيدة)
+// 🧭 حاوية التنقل الرئيسية
 // =============================================================================
 class MainNavigationScreen extends StatefulWidget {
   final String userName;
@@ -199,9 +200,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   Widget build(BuildContext context) {
     final List<Widget> pages = [
       HomeScreen(userName: widget.userName),
-      const QuickTipsPage(), // زر إضافي: رسائل سريعة وإيجابية لليافع
-      const CalmMomentsPage(), // زر إضافي: لحظات هدوء وتأمل قصيرة
-      const AboutSpacePage(), // زر إضافي: دليل عن التطبيق وفكرته
+      const QuickTipsPage(),
+      const CalmMomentsPage(),
+      const AboutSpacePage(),
     ];
 
     return Scaffold(
@@ -239,7 +240,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 }
 
 // =============================================================================
-// 📱 1. الصفحة الرئيسية (تحديث الغيوم الكثيرة، الأشجار، والتخطيط)
+// 📱 1. الصفحة الرئيسية
 // =============================================================================
 class HomeScreen extends StatelessWidget {
   final String userName;
@@ -254,7 +255,6 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // الهيدر المحدث: غيوم كثيرة جداً، أشجار واسعة، وإنسان متأمل كبير واضح
               Container(
                 height: 220,
                 decoration: BoxDecoration(
@@ -271,7 +271,6 @@ class HomeScreen extends StatelessWidget {
                 ),
                 child: Stack(
                   children: [
-                    // غيوم كثيرة ومتعددة الأحجام لتملأ الفراغ
                     Positioned(
                       top: 10,
                       left: 15,
@@ -308,8 +307,6 @@ class HomeScreen extends StatelessWidget {
                         color: Colors.white.withOpacity(0.8),
                       ),
                     ),
-
-                    // أشجار كثيرة تملأ الجزء العلوي الأيمن
                     Positioned(
                       top: 5,
                       right: 15,
@@ -346,8 +343,6 @@ class HomeScreen extends StatelessWidget {
                         color: const Color(0xFF5A8F76).withOpacity(0.4),
                       ),
                     ),
-
-                    // الشخص الجالس المتأمل والنص المرافق مكبر وواضح في اليمين تحت الشجرة
                     Positioned(
                       bottom: 20,
                       right: 20,
@@ -387,8 +382,6 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-
-              // بطاقة الترحيب (بدون قلم) وبخط مكبر
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -436,7 +429,7 @@ class HomeScreen extends StatelessWidget {
               _buildMainCard(
                 context,
                 title: "طلب الدعم والمساعدة",
-                subtitle: "تواصل مباشر وإرفاق دليل المساندة",
+                subtitle: "مراكز المساندة وإرشادات التواصل الآمن",
                 icon: Icons.handshake,
                 color: const Color(0xFFE8E1EF),
                 iconColor: const Color(0xFF7A5C91),
@@ -521,10 +514,9 @@ class HomeScreen extends StatelessWidget {
 }
 
 // =============================================================================
-// 💡 الصفحات الجديدة في شريط التنقل السفلي (مناسبة لزوار QR لفترة قصيرة)
+// 💡 الصفحات الجديدة في شريط التنقل السفلي
 // =============================================================================
 
-// 1. صفحة رسائل إيجابية سريعة
 class QuickTipsPage extends StatelessWidget {
   const QuickTipsPage({super.key});
 
@@ -594,7 +586,6 @@ class _TipCard extends StatelessWidget {
   }
 }
 
-// 2. صفحة تأمل سريع (مفيدة لمن يفتح عبر QR)
 class CalmMomentsPage extends StatelessWidget {
   const CalmMomentsPage({super.key});
 
@@ -657,7 +648,6 @@ class CalmMomentsPage extends StatelessWidget {
   }
 }
 
-// 3. صفحة عن التطبيق وفكرته لليافعين
 class AboutSpacePage extends StatelessWidget {
   const AboutSpacePage({super.key});
 
@@ -722,8 +712,6 @@ class _DischargeAndBreathingPageState extends State<DischargeAndBreathingPage>
     with TickerProviderStateMixin {
   final TextEditingController _textController = TextEditingController();
   late AnimationController _shredController;
-  late Animation<double> _slideAnimation;
-  late Animation<double> _fadeAnimation;
   bool _isShredding = false;
   bool _isDischarged = false;
 
@@ -739,18 +727,7 @@ class _DischargeAndBreathingPageState extends State<DischargeAndBreathingPage>
     super.initState();
     _shredController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    );
-
-    _slideAnimation = Tween<double>(begin: 0.0, end: 100.0).animate(
-      CurvedAnimation(parent: _shredController, curve: Curves.easeInBack),
-    );
-
-    _fadeAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
-      CurvedAnimation(
-        parent: _shredController,
-        curve: const Interval(0.3, 1.0, curve: Curves.easeOut),
-      ),
+      duration: const Duration(milliseconds: 2200),
     );
 
     _shredController.addStatusListener((status) {
@@ -761,17 +738,6 @@ class _DischargeAndBreathingPageState extends State<DischargeAndBreathingPage>
           _isDischarged = true;
         });
         _shredController.reset();
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Directionality(
-              textDirection: TextDirection.rtl,
-              child: Text('تم تقطيع الورقة والتخلص من التوتر بنجاح! 🍃'),
-            ),
-            backgroundColor: Color(0xFF5A8F76),
-            duration: Duration(seconds: 3),
-          ),
-        );
       }
     });
   }
@@ -832,10 +798,64 @@ class _DischargeAndBreathingPageState extends State<DischargeAndBreathingPage>
       );
       return;
     }
+    FocusScope.of(context).unfocus();
     setState(() {
       _isShredding = true;
+      _isDischarged = false;
     });
-    _shredController.forward();
+    _shredController.forward(from: 0);
+  }
+
+  Widget _buildPaperFragment(int index, double areaWidth, double areaHeight) {
+    final random = math.Random(index * 23 + 11);
+
+    final double safeWidth = math.max(areaWidth, 240);
+    final double safeHeight = math.max(areaHeight, 160);
+
+    final double startX = random.nextDouble() * (safeWidth - 40);
+    final double startY = random.nextDouble() * (safeHeight - 24);
+
+    final double endX = random.nextDouble() * (safeWidth - 40);
+    final double endY = random.nextDouble() * (safeHeight - 24);
+
+    final double rotation = random.nextDouble() * 6 - 3;
+
+    final double progress = Curves.easeOutCubic.transform(
+      _shredController.value,
+    );
+
+    final double fade = (1.0 - _shredController.value).clamp(0.0, 1.0);
+
+    final double x = startX + ((endX - startX) * progress);
+    final double y = startY + ((endY - startY) * progress);
+
+    return Positioned(
+      left: x,
+      top: y,
+      child: Opacity(
+        opacity: fade,
+        child: Transform.rotate(
+          angle: rotation * progress,
+          child: Container(
+            width: 24 + random.nextDouble() * 18,
+            height: 10 + random.nextDouble() * 10,
+            decoration: BoxDecoration(
+              color: [
+                const Color(0xFFE2EFCB),
+                const Color(0xFFC8E3D4),
+                const Color(0xFFB3D8C4),
+                const Color(0xFFD8EDE1),
+              ][index % 4],
+              borderRadius: BorderRadius.circular(random.nextInt(5).toDouble()),
+              border: Border.all(
+                color: const Color(0xFF5A8F76).withOpacity(0.5),
+                width: 0.7,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -976,8 +996,11 @@ class _DischargeAndBreathingPageState extends State<DischargeAndBreathingPage>
                 width: double.infinity,
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF1E6),
+                  color: const Color(0xFFE2EFCB).withOpacity(0.65),
                   borderRadius: BorderRadius.circular(28),
+                  border: Border.all(
+                    color: const Color(0xFF5A8F76).withOpacity(0.4),
+                  ),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withOpacity(0.05),
@@ -1008,61 +1031,65 @@ class _DischargeAndBreathingPageState extends State<DischargeAndBreathingPage>
                       ],
                     ),
                     const SizedBox(height: 14),
-                    AnimatedBuilder(
-                      animation: _shredController,
-                      builder: (context, child) {
-                        if (_isShredding) {
-                          return Opacity(
-                            opacity: _fadeAnimation.value,
-                            child: Transform.translate(
-                              offset: Offset(0, _slideAnimation.value),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceEvenly,
-                                children: List.generate(
-                                  8,
-                                  (index) => Container(
-                                    width: 28,
-                                    height: 120,
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(6),
-                                      border: Border.all(
-                                        color: Colors.grey.shade300,
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        const double areaHeight = 185;
+                        final double areaWidth = constraints.maxWidth;
+
+                        return AnimatedBuilder(
+                          animation: _shredController,
+                          builder: (context, child) {
+                            return SizedBox(
+                              width: areaWidth,
+                              height: areaHeight,
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  if (!_isShredding)
+                                    Container(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 12,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(
+                                          color: const Color(0xFF5A8F76)
+                                              .withOpacity(0.35),
+                                        ),
+                                      ),
+                                      child: TextField(
+                                        controller: _textController,
+                                        maxLines: 5,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          color: Color(0xFF2C3E35),
+                                        ),
+                                        decoration: const InputDecoration(
+                                          hintText: "اكتب كل ما يزعجك هنا...\nفكّر فيها كأفكار عابرة على الورق.",
+                                          hintStyle: TextStyle(
+                                            fontSize: 13,
+                                            color: Colors.grey,
+                                          ),
+                                          border: InputBorder.none,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ),
+                                  if (_isShredding)
+                                    ...List.generate(
+                                      28,
+                                      (index) => _buildPaperFragment(
+                                        index,
+                                        areaWidth,
+                                        areaHeight,
+                                      ),
+                                    ),
+                                ],
                               ),
-                            ),
-                          );
-                        }
-                        return Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 12,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: const Color(0xFFE0E0E0)),
-                          ),
-                          child: TextField(
-                            controller: _textController,
-                            maxLines: 4,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: Color(0xFF2C3E35),
-                            ),
-                            decoration: const InputDecoration(
-                              hintText: "اكتب كل ما يزعجك هنا...\nفكّر فيها كأفكار عابرة على الورق.",
-                              hintStyle: TextStyle(
-                                fontSize: 13,
-                                color: Colors.grey,
-                              ),
-                              border: InputBorder.none,
-                            ),
-                          ),
+                            );
+                          },
                         );
                       },
                     ),
@@ -1082,9 +1109,11 @@ class _DischargeAndBreathingPageState extends State<DischargeAndBreathingPage>
                         color: Colors.white,
                         size: 20,
                       ),
-                      label: const Text(
-                        "اكتب واقطع للتخلص من التوتر",
-                        style: TextStyle(
+                      label: Text(
+                        _isShredding
+                            ? "تتحرر الأفكار..."
+                            : "اكتب واقطع للتخلص من التوتر",
+                        style: const TextStyle(
                           fontSize: 15,
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -1135,7 +1164,7 @@ class _DischargeAndBreathingPageState extends State<DischargeAndBreathingPage>
 }
 
 // =============================================================================
-// 🧩 3. الصفحة الثالثة: أدوات سريعة للمود (النقر حصراً على زر START)
+// 🧩 3. الصفحة الثالثة: أدوات سريعة للمود
 // =============================================================================
 class QuickToolsPage extends StatelessWidget {
   const QuickToolsPage({super.key});
@@ -1238,7 +1267,6 @@ class QuickToolsPage extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Column(
             children: [
-              // 🔌 القطعة الأولى: افصل الفيش
               Expanded(
                 child: CustomPaint(
                   painter: PuzzlePiecePainter(
@@ -1347,8 +1375,6 @@ class QuickToolsPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
-
-              // 🎈 القطعة الثانية: فجر البالون
               Expanded(
                 child: CustomPaint(
                   painter: PuzzlePiecePainter(
@@ -1457,8 +1483,6 @@ class QuickToolsPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
-
-              // 🚶 القطعة الثالثة: غير مكانك
               Expanded(
                 child: CustomPaint(
                   painter: PuzzlePiecePainter(
@@ -1574,9 +1598,6 @@ class QuickToolsPage extends StatelessWidget {
   }
 }
 
-// =============================================================================
-// 🎨 رسام مخصص لقطع البازل المتشابكة الحقيقية (PuzzlePiecePainter)
-// =============================================================================
 class PuzzlePiecePainter extends CustomPainter {
   final Color color;
   final bool hasLeftTab;
@@ -1642,35 +1663,11 @@ class PuzzlePiecePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
+/// =============================================================================
+// 🤝 4. الصفحة الرابعة: طلب الدعم والمساعدة (بطاقات أطول + مسافات أوسع + قبل ما أتصل للأسفل)
 // =============================================================================
-// 🤝 4. الصفحة الرابعة: طلب الدعم والمساعدة
-// =============================================================================
-// =============================================================================
-// 🤝 4. الصفحة الرابعة: طلب الدعم والمساعدة (حسب الشكل المطلوب تماماً)
-// =============================================================================
-class SupportAndHelpPage extends StatefulWidget {
+class SupportAndHelpPage extends StatelessWidget {
   const SupportAndHelpPage({super.key});
-
-  @override
-  State<SupportAndHelpPage> createState() => _SupportAndHelpPageState();
-}
-
-class _SupportAndHelpPageState extends State<SupportAndHelpPage> {
-  // محاكاة تنزيل ملف الدليل المرفق من فريق العمل بضغطة زر واحدة
-  void _downloadTeamGuideFile() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Directionality(
-          textDirection: TextDirection.rtl,
-          child: Text(
-            'جاري فتح وتحميل دليل المراكز والمستشارين المجاني (PDF)... 📥',
-          ),
-        ),
-        backgroundColor: Color(0xFF5A8F76),
-        duration: Duration(seconds: 3),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1682,6 +1679,7 @@ class _SupportAndHelpPageState extends State<SupportAndHelpPage> {
           style: TextStyle(
             color: Color(0xFF2C3E35),
             fontWeight: FontWeight.bold,
+            fontSize: 19,
           ),
         ),
         centerTitle: true,
@@ -1689,189 +1687,284 @@ class _SupportAndHelpPageState extends State<SupportAndHelpPage> {
         elevation: 0,
         iconTheme: const IconThemeData(color: Color(0xFF2C3E35)),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            // بطاقة التنبيه والتشجيع العلوية
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFF7E6),
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.04),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: const Row(
-                children: [
-                  Icon(
-                    Icons.mark_email_read,
-                    color: Color(0xFF5A8F76),
-                    size: 28,
-                  ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      "مساعدتك قوة ومش ضعف!",
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF2C3E35),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(22, 20, 22, 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // مسافة واضحة بين العنوان وبداية البطاقات
+              const SizedBox(height: 12),
 
-            // زر اتصال آمن (رقم رواد / التواصل)
-            ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF5A8F76),
-                minimumSize: const Size(double.infinity, 52),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                elevation: 1,
-              ),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Directionality(
-                      textDirection: TextDirection.rtl,
-                      child: Text(
-                        'جاري الاتصال بخط الدعم الآمن لمؤسسة رواد التنمية... 📞',
-                      ),
-                    ),
-                    backgroundColor: Color(0xFF5A8F76),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.phone, color: Colors.white),
-              label: const Text(
-                "اتصال آمن",
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
+              // شبكة بطاقات أطول قليلاً مع مسافات أوسع بينها
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 780),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      const double spacing = 18;
+                      final int columns = constraints.maxWidth >= 500 ? 2 : 1;
+                      final double cardWidth =
+                          (constraints.maxWidth - (spacing * (columns - 1))) /
+                          columns;
 
-            // زر محادثة سرية
-            ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF7A5C91),
-                minimumSize: const Size(double.infinity, 52),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                elevation: 1,
-              ),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Directionality(
-                      textDirection: TextDirection.rtl,
-                      child: Text('جاري بدء المحادثة السرية والفورية... 🔒'),
-                    ),
-                    backgroundColor: Color(0xFF7A5C91),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.lock, color: Colors.white),
-              label: const Text(
-                "محادثة سرية",
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            const SizedBox(height: 28),
-
-            // خانة عرض الدليل المرفق من فريق العمل (جاهز للتحميل بضغطة واحدة دون بطاقات معقدة)
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.04),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    "دليل المراكز والمستشارين المجاني (مرفق فريق العمل)",
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF2C3E35),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  InkWell(
-                    onTap: _downloadTeamGuideFile,
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF8F9FA),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: const Color(0xFF5A8F76),
-                          width: 1.5,
-                        ),
-                      ),
-                      child: const Column(
+                      return Wrap(
+                        spacing: spacing,
+                        runSpacing: spacing,
                         children: [
-                          Icon(
-                            Icons.cloud_download_rounded,
-                            size: 42,
-                            color: Color(0xFF5A8F76),
+                          _MiniCenterTile(
+                            width: cardWidth,
+                            title: "الطوارئ",
+                            subtitle: "خطر فوري على السلامة",
+                            phone: "911",
+                            icon: Icons.warning_amber_rounded,
+                            topBarColor: const Color(0xFFD65A5A),
+                            cardColor: const Color(0xFFFFF6F5),
+                            accentColor: const Color(0xFFB83B3B),
                           ),
-                          SizedBox(height: 10),
-                          Text(
-                            "اضغط هنا لتنزيل دليل المراكز والمستشارين المعتمد\n(ملف PDF جاهز للقراءة)",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF2C3E35),
-                              height: 1.4,
-                            ),
+                          _MiniCenterTile(
+                            width: cardWidth,
+                            title: "خط 110 للأسرة والطفل",
+                            subtitle: "استشارة ودعم نفسي، مجاني وسري",
+                            phone: "110",
+                            icon: Icons.support_agent,
+                            topBarColor: const Color(0xFF5A8F76),
+                            cardColor: const Color(0xFFF3F9F6),
+                            accentColor: const Color(0xFF3E6F58),
+                          ),
+                          _MiniCenterTile(
+                            width: cardWidth,
+                            title: "معهد العناية بصحة الأسرة",
+                            subtitle: "دعم نفسي واجتماعي، شرق عمان",
+                            phone: "0795742298",
+                            icon: Icons.favorite_rounded,
+                            topBarColor: const Color(0xFF4A7C9D),
+                            cardColor: const Color(0xFFF2F8FC),
+                            accentColor: const Color(0xFF355E7A),
+                          ),
+                          _MiniCenterTile(
+                            width: cardWidth,
+                            title: "حماية الأسرة",
+                            subtitle: "عنف أسري أو إساءة للأطفال",
+                            phone: "06-5815826",
+                            icon: Icons.verified_user_rounded,
+                            topBarColor: const Color(0xFF7A5C91),
+                            cardColor: const Color(0xFFF7F4FA),
+                            accentColor: const Color(0xFF5B4170),
                           ),
                         ],
-                      ),
-                    ),
+                      );
+                    },
                   ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    "لخصوصيتك، لا يتم حفظ أو تتبع أي بيانات شخصية.",
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ],
+
+              // إنزال قسم "قبل ما أتصل" للأسفل بمسافة أكبر
+              const SizedBox(height: 44),
+
+              // قسم: قبل ما أتصل (نصائح مباشرة بدون بطاقات)
+              const Text(
+                "قبل ما أتصل",
+                style: TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF2C3E35),
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              const _PlainAdviceLine(
+                bullet: "1.",
+                child: Text(
+                  "أسأل: هل بتستقبلوا يافعين؟ هل لازم أهلي يكونوا معي؟ هل الخدمة مجانية؟",
+                  style: TextStyle(
+                    fontSize: 15.5,
+                    color: Color(0xFF2C3E35),
+                    height: 1.65,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              _PlainAdviceLine(
+                bullet: "2.",
+                child: RichText(
+                  text: const TextSpan(
+                    style: TextStyle(
+                      fontSize: 15.5,
+                      color: Color(0xFF2C3E35),
+                      height: 1.65,
+                      fontFamily: 'Roboto',
+                    ),
+                    children: [
+                      TextSpan(
+                        text: "ما بروح لحالي. ",
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      TextSpan(
+                        text: 'بطلب من أهلي يرافقوني (بطاقة "كيف أخبر أهلي").',
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              const _PlainAdviceLine(
+                bullet: "3.",
+                child: Text(
+                  "ما باخد أدوية أو مكمّلات من النت بدون طبيب.",
+                  style: TextStyle(
+                    fontSize: 15.5,
+                    color: Color(0xFF2C3E35),
+                    height: 1.65,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              const Text(
+                "في خطر فوري؟ أتصل بـ ٩١١.",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFFB83B3B),
+                  height: 1.5,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _MiniCenterTile extends StatelessWidget {
+  final double width;
+  final String title;
+  final String subtitle;
+  final String phone;
+  final IconData icon;
+  final Color topBarColor;
+  final Color cardColor;
+  final Color accentColor;
+
+  const _MiniCenterTile({
+    required this.width,
+    required this.title,
+    required this.subtitle,
+    required this.phone,
+    required this.icon,
+    required this.topBarColor,
+    required this.cardColor,
+    required this.accentColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE5DFD5), width: 1.1),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 7,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(height: 5, color: topBarColor),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Icon(icon, color: accentColor, size: 24),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: topBarColor.withOpacity(0.45),
+                        ),
+                      ),
+                      child: Text(
+                        phone,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.bold,
+                          color: accentColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF2C3E35),
+                    height: 1.3,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Colors.grey.shade800,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PlainAdviceLine extends StatelessWidget {
+  final String bullet;
+  final Widget child;
+
+  const _PlainAdviceLine({required this.bullet, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          bullet,
+          style: const TextStyle(
+            fontSize: 15.5,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF5A8F76),
+            height: 1.65,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(child: child),
+      ],
     );
   }
 }
