@@ -4,7 +4,51 @@ import 'dart:math' as math;
 import 'dart:async';
 
 void main() {
+  SessionTracker.instance.startSession();
   runApp(const MindGuideApp());
+}
+
+bool _isHiddenAdminRequested() {
+  final uri = Uri.base;
+  final fullUrl = uri.toString();
+  return uri.queryParameters['admin'] == 'ruwwad2026' ||
+      uri.fragment == '/ruwwad-stats' ||
+      fullUrl.contains('admin=ruwwad2026') ||
+      fullUrl.contains('/ruwwad-stats');
+}
+
+class SessionTracker {
+  SessionTracker._();
+  static final SessionTracker instance = SessionTracker._();
+
+  DateTime? _sessionStart;
+  final List<String> _enteredNames = [];
+
+  void startSession() {
+    _sessionStart ??= DateTime.now();
+  }
+
+  void recordNameEntry(String name) {
+    startSession();
+    if (name.trim().isNotEmpty) {
+      _enteredNames.add(name.trim());
+    }
+  }
+
+  int get nameEntriesCount => _enteredNames.length;
+  List<String> get enteredNames => List.unmodifiable(_enteredNames);
+
+  Duration get currentDuration {
+    if (_sessionStart == null) return Duration.zero;
+    return DateTime.now().difference(_sessionStart!);
+  }
+
+  String get formattedDuration {
+    final totalSeconds = currentDuration.inSeconds;
+    final minutes = totalSeconds ~/ 60;
+    final seconds = totalSeconds % 60;
+    return '$minutes د و $seconds ث';
+  }
 }
 
 class MindGuideApp extends StatelessWidget {
@@ -12,6 +56,8 @@ class MindGuideApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isAdminLink = _isHiddenAdminRequested();
+
     return MaterialApp(
       title: 'دليلك للتوازن النفسي',
       debugShowCheckedModeBanner: false,
@@ -24,9 +70,201 @@ class MindGuideApp extends StatelessWidget {
           secondary: const Color(0xFF8BB19E),
         ),
       ),
-      home: const Directionality(
+      home: Directionality(
         textDirection: TextDirection.rtl,
-        child: WelcomeNameScreen(),
+        child: isAdminLink
+            ? const AdminStatsGateScreen()
+            : const WelcomeNameScreen(),
+      ),
+    );
+  }
+}
+
+// =============================================================================
+// 🔐 بوابة الأدمن وكلمة المرور ثم صفحة الإحصائيات
+// =============================================================================
+class AdminStatsGateScreen extends StatefulWidget {
+  const AdminStatsGateScreen({super.key});
+
+  @override
+  State<AdminStatsGateScreen> createState() => _AdminStatsGateScreenState();
+}
+
+class _AdminStatsGateScreenState extends State<AdminStatsGateScreen> {
+  final TextEditingController _codeController = TextEditingController();
+  bool _unlocked = false;
+  String? _error;
+
+  static const String _secretCode = 'ruwwad2026';
+
+  void _verify() {
+    if (_codeController.text.trim() == _secretCode) {
+      setState(() {
+        _unlocked = true;
+        _error = null;
+      });
+    } else {
+      setState(() {
+        _error = 'رمز الدخول غير صحيح';
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _codeController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_unlocked) {
+      return const SiteUsageStatsScreen();
+    }
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8F5F0),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.lock_outline,
+                  size: 44,
+                  color: Color(0xFF5A8F76),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'دخول المشرفين',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF2C3E35),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _codeController,
+                  obscureText: true,
+                  decoration: InputDecoration(
+                    labelText: 'كلمة المرور',
+                    errorText: _error,
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  onSubmitted: (_) => _verify(),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF5A8F76),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    onPressed: _verify,
+                    child: const Text(
+                      'دخول للإحصائيات',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class SiteUsageStatsScreen extends StatefulWidget {
+  const SiteUsageStatsScreen({super.key});
+
+  @override
+  State<SiteUsageStatsScreen> createState() => _SiteUsageStatsScreenState();
+}
+
+class _SiteUsageStatsScreenState extends State<SiteUsageStatsScreen> {
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tracker = SessionTracker.instance;
+    final names = tracker.enteredNames;
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8F5F0),
+      appBar: AppBar(
+        title: const Text('إحصائيات الجلسة والموقع'),
+        backgroundColor: const Color(0xFF5A8F76),
+        foregroundColor: Colors.white,
+        centerTitle: true,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.timer, color: Color(0xFF5A8F76)),
+              title: const Text('مدة البقاء الحالية في الجلسة'),
+              subtitle: Text(tracker.formattedDuration),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.person_add, color: Color(0xFF5A8F76)),
+              title: const Text('عدد مرات إدخال الاسم في هذه الجلسة'),
+              subtitle: Text('${tracker.nameEntriesCount}'),
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'الأسماء المدخلة في هذه الجلسة:',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          ),
+          const SizedBox(height: 8),
+          if (names.isEmpty)
+            const Text('لا توجد أسماء مسجلة في هذه الجلسة بعد.')
+          else
+            ...names.map(
+              (n) => Card(
+                child: ListTile(
+                  leading: const Icon(Icons.badge_outlined),
+                  title: Text(n),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -59,6 +297,7 @@ class _WelcomeNameScreenState extends State<WelcomeNameScreen> {
   void _submitName() {
     if (_formKey.currentState!.validate()) {
       String userName = _nameController.text.trim();
+      SessionTracker.instance.recordNameEntry(userName);
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
@@ -1663,8 +1902,8 @@ class PuzzlePiecePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// =============================================================================
-// 🤝 4. الصفحة الرابعة: طلب الدعم والمساعدة (بطاقات أطول + مسافات أوسع + قبل ما أتصل للأسفل)
+// =============================================================================
+// 🤝 4. الصفحة الرابعة: طلب الدعم والمساعدة
 // =============================================================================
 class SupportAndHelpPage extends StatelessWidget {
   const SupportAndHelpPage({super.key});
@@ -1693,10 +1932,7 @@ class SupportAndHelpPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // مسافة واضحة بين العنوان وبداية البطاقات
               const SizedBox(height: 12),
-
-              // شبكة بطاقات أطول قليلاً مع مسافات أوسع بينها
               Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 780),
@@ -1758,11 +1994,7 @@ class SupportAndHelpPage extends StatelessWidget {
                   ),
                 ),
               ),
-
-              // إنزال قسم "قبل ما أتصل" للأسفل بمسافة أكبر
               const SizedBox(height: 44),
-
-              // قسم: قبل ما أتصل (نصائح مباشرة بدون بطاقات)
               const Text(
                 "قبل ما أتصل",
                 style: TextStyle(
@@ -1772,7 +2004,6 @@ class SupportAndHelpPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
-
               const _PlainAdviceLine(
                 bullet: "1.",
                 child: Text(
@@ -1785,7 +2016,6 @@ class SupportAndHelpPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-
               _PlainAdviceLine(
                 bullet: "2.",
                 child: RichText(
@@ -1809,7 +2039,6 @@ class SupportAndHelpPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-
               const _PlainAdviceLine(
                 bullet: "3.",
                 child: Text(
@@ -1822,7 +2051,6 @@ class SupportAndHelpPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-
               const Text(
                 "في خطر فوري؟ أتصل بـ ٩١١.",
                 style: TextStyle(
